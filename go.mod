@@ -5,9 +5,9 @@ go 1.25.0
 toolchain go1.25.3
 
 require (
-	github.com/algorand/go-algorand-sdk/v2 v2.14.0
+	github.com/algorand/go-algorand-sdk/v2 v2.14.1-0.20261222165418-6d0628575ac6
 	github.com/algorand/go-codec/codec v1.1.10
-	github.com/algorand/indexer/v3 v3.11.0
+	github.com/algorand/indexer/v3 v3.11.3-0.20261223132849-6c676c1a68bc
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v4 v4.18.2
 	github.com/opensearch-project/opensearch-go/v2 v2.3.0
