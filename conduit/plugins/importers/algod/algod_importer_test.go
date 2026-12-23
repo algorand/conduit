@@ -595,6 +595,15 @@ func TestGetBlockSuccess(t *testing.T) {
 }
 
 func TestGetBlockConsensusV43(t *testing.T) {
+	testGetBlockConsensus(t, protocol.ConsensusV43)
+}
+
+func TestGetBlockConsensusFnet6(t *testing.T) {
+	testGetBlockConsensus(t, protocol.ConsensusVFnet6)
+}
+
+func testGetBlockConsensus(t *testing.T, version protocol.ConsensusVersion) {
+	t.Helper()
 	for _, mode := range []int{archivalMode, followerMode} {
 		t.Run(fmt.Sprintf("mode=%d", mode), func(t *testing.T) {
 			t.Parallel()
@@ -602,7 +611,7 @@ func TestGetBlockConsensusV43(t *testing.T) {
 				BlockHeader: sdk.BlockHeader{
 					Round: 10,
 					UpgradeState: sdk.UpgradeState{
-						CurrentProtocol: string(protocol.ConsensusV43),
+						CurrentProtocol: string(version),
 					},
 				},
 			}
