@@ -51,13 +51,14 @@ func retries[X pluginInput, Y pluginOutput](f func(x X) (Y, error), x X, p *pipe
 	for i := uint64(0); p.cfg.RetryCount == 0 || i <= p.cfg.RetryCount; i++ {
 		// the first time through, we don't sleep or mind ctx's done signal
 		if i > 0 {
+			timer := time.NewTimer(p.cfg.RetryDelay)
 			select {
 			case <-p.ctx.Done():
+				timer.Stop()
 				dur = time.Since(start)
 				err = fmt.Errorf("%s: retry number %d/%d with err: %w. Done signal received: %w", msg, i, p.cfg.RetryCount, err, context.Cause(p.ctx))
 				return
-			default:
-				time.Sleep(p.cfg.RetryDelay)
+			case <-timer.C:
 			}
 		}
 		opStart := time.Now()
