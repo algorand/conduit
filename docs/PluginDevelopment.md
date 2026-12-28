@@ -11,7 +11,8 @@ what sort of functionality you are adding:
 * Processor: for manipulating data as it goes through the system.
 * Exporter: for sending processed data somewhere.
 
-All plugins should be implemented in the respective `importers`, `processors`, or `exporters` package.
+Implement your plugin in its own package using the interface from
+`importers`, `processors`, or `exporters`.
 
 For interface details, refer to the godoc:
 
@@ -30,23 +31,32 @@ code and some sample build scripts.
 
 ### Register the Constructor
 
-The constructor is registered to the system by name in the init. This is how the configuration is able to dynamically create pipelines. For example:
+Register the constructor in your plugin's `init` function. Conduit uses the name
+from `conduit.yml` to look up the constructor when it builds the pipeline.
+For example, the built-in `noop` exporter sets `PluginName` to `"noop"` and
+registers its constructor in `init`.
 
 ```go
 func init() {
-	exporters.RegisterExporter(noopExporterMetadata.ExpName, exporters.ExporterConstructorFunc(func() exporters.Exporter {
+	exporters.Register(PluginName, exporters.ExporterConstructorFunc(func() exporters.Exporter {
 		return &noopExporter{}
 	}))
 }
 ```
 
-There are similar interfaces for each plugin type.
+Use `importers.Register` or `processors.Register` for the other two plugin types.
 
 ### Load the Plugin
 
-Each plugin package contains an `all.go` file.
-Adding an import statement for the plugin ensures that the plugin is registered by Conduit.
-This occurs because the `init()` function (see previous) will be called at import time.
+Import the plugin package in your binary so its `init` function runs. The
+built-in exporters use blank imports in `conduit/plugins/exporters/all/all.go`.
+To load just the `noop` exporter, use the following import.
+
+```go
+import _ "github.com/algorand/conduit/conduit/plugins/exporters/noop"
+```
+
+For a custom build, see [External Plugins](ExternalPlugins.md).
 
 ## Implement the interface
 
